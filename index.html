@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kids Tale AI — Storybook Magic</title>
+  <link rel="icon" href="https://placehold.co/32x32/FFD1E3/FF69B4?text=K" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@400;600;700&family=Chewy&display=swap" rel="stylesheet">
+  <!-- GSAP for rich animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <!-- Lottie for sparkles (optional) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.10.1/lottie.min.js"></script>
+  <style>
+    :root {
+      --sky: #A0E9FF;
+      --paper: #ffffff;
+      --ink: #2c3e50;
+      --accent: #FF69B4; /* Hot Pink */
+      --soft-yellow: #FFD700; /* Gold */
+      --storybook-blue: #89CFF0; /* Baby Blue */
+    }
+    html,
+    body {
+      height: 100%;
+    }
+    body {
+      font-family: 'Baloo 2', 'Chewy', system-ui, -apple-system, "Segoe UI", Roboto;
+      color: var(--ink);
+      overflow-x: hidden;
+      background-color: var(--sky);  /* <-- RESTORED solid background for the page */
+    }
+    .background-video {
+        position: absolute; /* <-- CHANGED from fixed to absolute */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -100;
+        /* transform: translateX(-50%) translateY(-50%); <-- REMOVED */
+        object-fit: cover;
+        opacity: 0.4; /* Increased visibility */
+        filter: blur(4px); /* Reduced blur */
+    }
+    .paper-card {
+      background: linear-gradient(180deg, var(--paper), #fdfcff);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(31, 41, 55, 0.08);
+      border: 1px solid rgba(255, 105, 180, 0.1);
+    }
+    .hero-ill {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(21, 32, 61, 0.12);
+      transform-origin: center;
+    }
+    .headline-word {
+      display: inline-block;
+      will-change: transform;
+    }
+    .font-luckiest {
+        font-family: 'Luckiest Guy', 'Chewy', cursive;
+        letter-spacing: 1px;
+    }
+    .cta-jelly {
+      background: linear-gradient(90deg, #ffd700, #ffb347);
+      color: #3b1760;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      transition: transform 0.2s ease;
+    }
+    .cta-jelly:hover {
+        transform: scale(1.05);
+    }
+    .storybook-frame {
+      background: linear-gradient(180deg, #fff, #fff7f0);
+      border-radius: 18px;
+      padding: 12px;
+      border: 4px solid #fff2e6;
+    }
+    .notif {
+      background: linear-gradient(180deg, #ffffff, #fff8f4);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(31, 41, 55, 0.06);
+      border: 1px solid rgba(124, 58, 237, 0.04)
+    }
+    .count-pill {
+      background: linear-gradient(90deg, #fff6ea, #fff1d8);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.06)
+    }
+    .drop-clip {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top
+    }
+    .marquee-container {
+      width: 100%;
+      overflow: hidden;
+    }
+    .marquee-content {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+      padding-block: 0.75rem;
+    }
+    .marquee-content span {
+      margin-right: 4rem; /* Spacing between repeated text */
+    }
+    @keyframes marquee {
+      from { transform: translateX(0%); }
+      to { transform: translateX(-50%); }
+    }
+     /* Video Carousel Styles */
+    .scroller {
+        max-width: 1200px;
+        overflow: hidden;
+        -webkit-mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+        mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+    }
+    .scroller__inner {
+        display: flex;
+        gap: 1rem;
+        padding-block: 1rem;
+        animation: scroll 40s linear infinite;
+    }
+    .scroller:hover .scroller__inner {
+        animation-play-state: paused;
+    }
+    @keyframes scroll {
+        to { transform: translateX(calc(-50% - 0.5rem)); }
+    }
+    .carousel-card {
+        width: 250px;
+        height: 400px;
+        flex-shrink: 0;
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    .carousel-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(255, 105, 180, 0.5); /* Pink glow */
+    }
+    .carousel-card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .card__overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1rem 1rem; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); }
+    .card__caption { color: white; font-size: 1rem; font-weight: 700; }
+    .card__icon { position: absolute; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; background-color: rgba(255, 105, 180, 0.8); border-radius: 9999px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+  </style>
+</head>
+<body>
+  <!-- Top limited banner with marquee -->
+  <div class="w-full bg-gradient-to-r from-[#FFFDE4] via-[#FFE4F1] to-[#E4F8FF] border-b border-white">
+      <div class="marquee-container">
+          <div class="marquee-content">
+              <span class="text-sm font-semibold">🎁 50% OFF — Early Bird Templates for first 50 buyers</span>
+              <span class="text-sm font-semibold">🎁 50% OFF — Early Bird Templates for first 50 buyers</span>
+              <span class="text-sm font-semibold">🎁 50% OFF — Early Bird Templates for first 50 buyers</span>
+              <span class="text-sm font-semibold">🎁 50% OFF — Early Bird Templates for first 50 buyers</span>
+          </div>
+      </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <div class="w-14 h-14 rounded-full paper-card flex items-center justify-center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="8" height="14" rx="1" fill="#FFD1E3"/><rect x="13" y="4" width="8" height="14" rx="1" fill="#c9a9ff"/></svg></div>
+        <div>
+            <div class="text-xl font-bold text-[#4b2f87]">Kids Tale AI</div><div class="text-xs text-slate-500">Storytime — reimagined</div>
+        </div>
+    </div>
+    <div class="hidden md:flex items-center gap-6 text-slate-600">
+        <a href="#features" class="hover:text-[var(--accent)]">Features</a><a href="#demo" class="hover:text-[var(--accent)]">Demo</a><a href="#testimonials" class="hover:text-[var(--accent)]">Reviews</a>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="cta-jelly" id="primaryCTA">🎁 Get Kids Tale AI</button>
+    </div>
+  </nav>
+
+  <!-- HERO cinematic -->
+  <section class="relative overflow-hidden min-h-screen flex flex-col items-center justify-center">
+    <!-- Background Video -->
+    <video autoplay loop muted playsinline class="background-video">
+      <source src="video.mp4" type="video/mp4">
+    </video>
+
+    <div class="max-w-6xl mx-auto px-4 flex flex-col items-center gap-8 text-center relative z-10"> <!-- Added z-index -->
+        <h1 class="font-luckiest text-5xl md:text-7xl leading-tight text-[#3b2b6b] drop-shadow-md" id="headline">
+            <span class="drop-clip"><span class="headline-word">Turn</span></span> 
+            <span class="drop-clip"><span class="headline-word">Your</span></span>
+            <span class="drop-clip"><span class="headline-word">Child's</span></span>
+            <span class="drop-clip"><span class="headline-word">Stories</span></span>
+            <br />
+            <span class="drop-clip"><span class="headline-word" style="color:var(--accent)">Into Magical AI Videos</span></span>
+        </h1>
+        <p class="text-lg text-slate-600 max-w-2xl">Create cinematic, storybook-style animated videos in minutes — perfect for bedtime, gifts, and family sharing. Autoplay demos show exactly how the magic happens.</p>
+        <div class="mt-2 flex items-center gap-4">
+            <button class="cta-jelly" id="ctaPrimary">✨ 50% OFF — Get Instant Access</button>
+            <div class="count-pill" id="countPill">00:00:00</div>
+        </div>
+    </div>
+  </section>
+  
+  <!-- FEATURES section -->
+  <section id="features" class="py-16 bg-white">
+      <div class="max-w-6xl mx-auto px-4">
+          <div class="text-center mb-10"><h2 class="text-3xl font-bold text-[#3b2b6b]">Create Magical Memories — It’s Easy</h2><p class="text-slate-500 mt-3">Write, customize, and generate cinematic story videos — characters, voices, and music included.</p></div>
+          <div class="grid md:grid-cols-3 gap-6">
+              <div class="paper-card p-6 rounded-2xl text-center"><img src="type.jpeg" class="mx-auto w-36 mb-4" /><h3 class="font-semibold text-[#6b21a8]">Write Your Story</h3><p class="text-slate-500 mt-2">Simple editor designed for parents and kids.</p></div>
+              <div class="paper-card p-6 rounded-2xl text-center"><img src="customize.jpeg" class="mx-auto w-36 mb-4" /><h3 class="font-semibold text-[#6b21a8]">Customize Characters</h3><p class="text-slate-500 mt-2">Choose adorable characters, voices and music.</p></div>
+              <div class="paper-card p-6 rounded-2xl text-center"><img src="generate.jpeg" class="mx-auto w-36 mb-4" /><h3 class="font-semibold text-[#6b21a8]">Generate & Share</h3><p class="text-slate-500 mt-2">Export video or share directly with family.</p></div>
+          </div>
+
+          <!-- Demo video for the steps -->
+          <div id="openStepsVideo" class="mt-12 text-center cursor-pointer relative group">
+            <div class="storybook-frame paper-card p-3 inline-block shadow-2xl">
+                <video autoplay loop muted playsinline class="rounded-lg max-w-3xl w-full">
+                    <source src="steps.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <!-- Play button overlay -->
+            <div class="absolute inset-0 flex items-center justify-center bg-black/30 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="bg-white/80 rounded-full p-4">
+                    <svg width="48" height="48" viewBox="0 0 24 24"><path d="M5 3v18l15-9L5 3z" fill="var(--accent)"/></svg>
+                </div>
+            </div>
+          </div>
+      </div>
+  </section>
+
+  <!-- Video Carousel Section -->
+  <section id="demo-carousel" class="py-16">
+      <div class="text-center mb-8">
+          <h2 class="font-luckiest text-5xl md:text-7xl text-[#3b2b6b] tracking-wider">
+              Endless Animated <span class="text-[var(--accent)]">Stories</span>
+          </h2>
+      </div>
+      <div class="scroller">
+          <div class="scroller__inner">
+              <div class="carousel-card">
+                  <video autoplay loop muted playsinline class="w-full h-full object-cover"><source src="c1.mp4" type="video/mp4"></video>
+                  <div class="card__icon"><svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.858 5.858a9 9 0 0112.728 0m-12.728 0a5 5 0 017.072 0"/></svg></div><div class="card__overlay"><p class="card__caption">JUMPPETS! SO HIGH OR WHAT A SIGHT, ALMOST.</p></div>
+              </div>
+              <div class="carousel-card">
+                  <video autoplay loop muted playsinline class="w-full h-full object-cover"><source src="c2.mp4" type="video/mp4"></video>
+                  <div class="card__icon"><svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.858 5.858a9 9 0 0112.728 0m-12.728 0a5 5 0 017.072 0"/></svg></div><div class="card__overlay"><p class="card__caption">AWAY, A BUBBLE FORMED, SO BIG.</p></div>
+              </div>
+              <div class="carousel-card">
+                  <video autoplay loop muted playsinline class="w-full h-full object-cover"><source src="c3.mp4" type="video/mp4"></video>
+                  <div class="card__icon"><svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.858 5.858a9 9 0 0112.728 0m-12.728 0a5 5 0 017.072 0"/></svg></div><div class="card__overlay"><p class="card__caption">They chirped and danced, a happy jig.</p></div>
+              </div>
+              <div class="carousel-card">
+                  <video autoplay loop muted playsinline class="w-full h-full object-cover"><source src="c4.mp4" type="video/mp4"></video>
+                  <div class="card__icon"><svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.858 5.858a9 9 0 0112.728 0m-12.728 0a5 5 0 017.072 0"/></svg></div><div class="card__overlay"><p class="card__caption">"Wheee!" I yelled, with arms out wide,</p></div>
+              </div>
+          </div>
+      </div>
+  </section>
+
+  <!-- Unique Features Section -->
+  <section id="unique-features" class="py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+      <!-- Left: Features List -->
+      <div>
+        <h2 class="font-luckiest text-4xl md:text-5xl text-[#3b2b6b] mb-6 leading-tight">
+          A Universe of <br><span class="text-[var(--accent)]">Creative Tools</span>
+        </h2>
+        <p class="text-slate-600 mb-8 text-lg">
+          Kids Tale AI is packed with powerful, easy-to-use features to bring any story to life, turning imagination into cinematic magic.
+        </p>
+        <ul class="space-y-4">
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center flex-shrink-0 mt-1">✨</div>
+            <div>
+              <h4 class="font-bold text-slate-800">Idea-to-Story Engine</h4>
+              <p class="text-slate-500">Transform a single sentence into a complete, narrated story.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center flex-shrink-0 mt-1">🎤</div>
+             <div>
+              <h4 class="font-bold text-slate-800">100+ Language Voiceovers</h4>
+              <p class="text-slate-500">Create stories in any language with natural-sounding AI voices.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-500 flex items-center justify-center flex-shrink-0 mt-1">📚</div>
+             <div>
+              <h4 class="font-bold text-slate-800">Narration & Rhyming Styles</h4>
+              <p class="text-slate-500">Choose from various tones and even create rhyming stories automatically.</p>
+            </div>
+          </li>
+           <li class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-red-100 text-red-500 flex items-center justify-center flex-shrink-0 mt-1">▶️</div>
+             <div>
+              <h4 class="font-bold text-slate-800">YouTube Automation</h4>
+              <p class="text-slate-500">Directly publish your animated stories to your YouTube channel.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <!-- Right: Image -->
+      <div class="flex items-center justify-center">
+        <img src="image.webp" alt="Unique features of Kids Tale AI including story to scene conversion, commercial rights, and YouTube automation" class="w-full h-auto">
+      </div>
+    </div>
+  </section>
+
+  <!-- Monetization Section -->
+<section id="monetization" class="py-16 bg-sky-50">
+  <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+      <!-- Left: Image (You can replace the placeholder) -->
+      <div class="flex items-center justify-center">
+           <img src="sub.webp" alt="Illustration showing videos reaching a large audience and earning money" class="w-full h-auto rounded-3xl shadow-2xl">
+      </div>
+      <!-- Right: Content -->
+      <div>
+          <h2 class="font-luckiest text-4xl md:text-5xl text-[#3b2b6b] mb-6 leading-tight">
+              Go Viral &<br><span class="text-[var(--accent)]">Start Earning!</span>
+          </h2>
+          <p class="text-slate-600 mb-8 text-lg">
+              Watch your videos reach millions of views and subscribers. Our powerful, easy-to-use platform is your all-in-one solution for content creation and monetization.
+          </p>
+          <ul class="space-y-4 mb-8">
+              <li class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-full bg-red-100 text-red-500 flex items-center justify-center flex-shrink-0 mt-1">🚀</div>
+                  <div>
+                      <h4 class="font-bold text-slate-800">Effortless Social Content</h4>
+                      <p class="text-slate-500">Create & post amazing kids' story videos to YouTube, TikTok, and Instagram in minutes.</p>
+                  </div>
+              </li>
+              <li class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-full bg-green-100 text-green-500 flex items-center justify-center flex-shrink-0 mt-1">💰</div>
+                  <div>
+                      <h4 class="font-bold text-slate-800">Sell Your Creations</h4>
+                      <p class="text-slate-500">Earn $50–$500 per video by selling them to parents, teachers, and content creators.</p>
+                  </div>
+              </li>
+          </ul>
+          <div class="bg-gradient-to-r from-yellow-100 to-pink-100 p-4 rounded-xl text-center">
+            <p class="font-bold text-slate-700">Zero writing. Zero editing. Zero design needed.</p>
+            <p class="text-slate-600">It's 100% Done-For-You!</p>
+        </div>
+      </div>
+  </div>
+</section>
+
+  <!-- Live notifications (bottom-left) -->
+  <div id="notifications" class="fixed left-4 bottom-6 z-50 flex flex-col gap-3"></div>
+  
+  <script>
+    // GSAP: dropping headline words
+    gsap.registerPlugin(ScrollTrigger);
+    const words = document.querySelectorAll('.headline-word');
+    gsap.from(words, {
+      y: -80,
+      opacity: 0,
+      stagger: 0.12,
+      ease: 'bounce.out',
+      duration: 1.1
+    });
+
+    // Countdown timer
+    function updateClocks() {
+      const now = new Date();
+      const end = new Date();
+      end.setHours(23, 59, 59, 999);
+      const diff = end - now;
+      if (diff < 0) return;
+      const h = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+      const m = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+      const s = String(Math.floor((diff % (1000 * 60)) / (1000))).padStart(2, '0');
+      document.getElementById('countPill').innerText = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+
+    // Video Carousel Duplication for seamless loop
+    const scroller = document.querySelector('.scroller__inner');
+    if (scroller) {
+        const items = Array.from(scroller.children);
+        items.forEach(item => {
+            const duplicatedItem = item.cloneNode(true);
+            duplicatedItem.setAttribute('aria-hidden', true);
+            scroller.appendChild(duplicatedItem);
+        });
+    }
+
+    // Live notifications
+    const notifWrap = document.getElementById('notifications');
+    const names = ['John from USA', 'Priyanka from USA', 'Maya from London', 'Liam from Toronto', 'Sana from Dubai'];
+    const verbs = ['just created a story', 'got 5 free templates', 'shared a magical video', 'joined Kids Tale AI'];
+    function pushNotif() {
+      if (!notifWrap) return;
+      const n = document.createElement('div');
+      n.className = 'notif';
+      n.innerHTML = `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff8f0);display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.04)"><svg width=20 height=20 viewBox='0 0 24 24' fill='none'><path d='M12 2l2.9 6.1L21 9.2l-5 4.2L17.8 21 12 17.6 6.2 21 7 13.4 2 9.2l6.1-1.1L12 2z' fill='#ffd6e8'/></svg></div><div><div style='font-weight:700'>${names[Math.floor(Math.random()*names.length)]}</div><div style='font-size:12px;color:#6b7280'>${verbs[Math.floor(Math.random()*verbs.length)]} — ${Math.floor(Math.random()*8)+1} min ago</div></div>`;
+      notifWrap.appendChild(n);
+      setTimeout(() => {
+        n.style.opacity = 0;
+        n.style.transform = 'translateX(-8px)';
+        setTimeout(() => n.remove(), 600)
+      }, 4000);
+    }
+    setTimeout(() => {
+      pushNotif();
+      setInterval(pushNotif, 6500)
+    }, 1200);
+
+    // Video Modal Functionality
+    function openVideoModal(src) {
+      const modal = document.createElement('div');
+      modal.style.position = 'fixed';
+      modal.style.inset = '0';
+      modal.style.display = 'flex';
+      modal.style.alignItems = 'center';
+      modal.style.justifyContent = 'center';
+      modal.style.background = 'rgba(7,11,27,0.8)';
+      modal.style.zIndex = 9999;
+      modal.style.cursor = 'pointer';
+
+      modal.innerHTML = `
+        <div style='max-width:90vw; max-height: 90vh; width:1200px; cursor: default;'>
+            <div style='background:transparent; padding:0; border-radius:12px; position:relative;'>
+                <video src='${src}' autoplay controls playsinline style='width:100%; border-radius:8px'></video>
+                <button id="closeVideoModal" style='position:absolute; top:-15px; right:-15px; background:white; color:black; width:36px; height:36px; border-radius:50%; border:0; font-size:20px; font-weight:bold; cursor:pointer; line-height:36px; text-align:center;'>&times;</button>
+            </div>
+        </div>`;
+      
+      document.body.appendChild(modal);
+      
+      const closeBtn = modal.querySelector('#closeVideoModal');
+      closeBtn.addEventListener('click', () => modal.remove());
+      
+      // Close when clicking the background overlay
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.remove();
+        }
+      });
+    }
+
+    const stepsVideoContainer = document.getElementById('openStepsVideo');
+    if(stepsVideoContainer) {
+        const videoSrc = stepsVideoContainer.querySelector('source').getAttribute('src');
+        stepsVideoContainer.addEventListener('click', () => openVideoModal(videoSrc));
+    }
+  </script>
+</body>
+</html>
+
